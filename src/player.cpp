@@ -5741,6 +5741,8 @@ void PlayerEffects(const int A)
     }
     else if(p.Effect == PLREFF_TURN_SMALL) // Player shrinking effect
     {
+        // Used for saving previous state
+        vbint_t tempPlayerState = p.State;
         if(p.Duck)
         {
             p.StandUp = true; // Fixes a block collision bug
@@ -5752,48 +5754,101 @@ void PlayerEffects(const int A)
         p.Effect2 += 1;
         if(p.Effect2 % 5 == 0)
         {
-            if(p.State == 1)
+            if(tempPlayerState <= 2)
             {
-                p.State = 2;
-                if(p.Mount == 3)
+                if(p.State == 1)
                 {
-                    YoshiHeight(A);
+                    p.State = 2;
+                    if(p.Mount == 3)
+                    {
+                        YoshiHeight(A);
+                    }
+                    else if(p.Mount != 2)
+                    {
+                        p.Location.X += (-Physics.PlayerWidth[p.Character][2] + Physics.PlayerWidth[p.Character][1]) / 2;
+                        p.Location.Y += -Physics.PlayerHeight[p.Character][2] + Physics.PlayerHeight[p.Character][1];
+                        p.Location.Width = Physics.PlayerWidth[p.Character][p.State];
+                        p.Location.Height = Physics.PlayerHeight[p.Character][p.State];
+                    }
                 }
-                else if(p.Mount != 2)
+                else
                 {
-                    p.Location.X += (-Physics.PlayerWidth[p.Character][2] + Physics.PlayerWidth[p.Character][1]) / 2;
-                    p.Location.Y += -Physics.PlayerHeight[p.Character][2] + Physics.PlayerHeight[p.Character][1];
-                    p.Location.Width = Physics.PlayerWidth[p.Character][p.State];
-                    p.Location.Height = Physics.PlayerHeight[p.Character][p.State];
+                    p.State = 1;
+                    if(p.Mount == 3)
+                    {
+                        YoshiHeight(A);
+                    }
+                    else if(p.Mount != 2)
+                    {
+                        p.Location.X += (-Physics.PlayerWidth[p.Character][1] + Physics.PlayerWidth[p.Character][2]) / 2;
+                        p.Location.Y += -Physics.PlayerHeight[p.Character][1] + Physics.PlayerHeight[p.Character][2];
+                        p.Location.Width = Physics.PlayerWidth[p.Character][p.State];
+                        p.Location.Height = Physics.PlayerHeight[p.Character][1];
+                    }
                 }
             }
             else
             {
-                p.State = 1;
-                if(p.Mount == 3)
+                if(p.State == 2)
                 {
-                    YoshiHeight(A);
+                    p.State = tempPlayerState;
+                    if(p.Mount == 3)
+                    {
+                        YoshiHeight(A);
+                    }
+                    else if(p.Mount != 2)
+                    {
+                        p.Location.X += (-Physics.PlayerWidth[p.Character][tempPlayerState] + Physics.PlayerWidth[p.Character][2]) / 2;
+                        p.Location.Y += -Physics.PlayerHeight[p.Character][tempPlayerState] + Physics.PlayerHeight[p.Character][2];
+                        p.Location.Width = Physics.PlayerWidth[p.Character][tempPlayerState];
+                        p.Location.Height = Physics.PlayerHeight[p.Character][tempPlayerState];
+                    }
                 }
-                else if(p.Mount != 2)
+                else
                 {
-                    p.Location.X += (-Physics.PlayerWidth[p.Character][1] + Physics.PlayerWidth[p.Character][2]) / 2;
-                    p.Location.Y += -Physics.PlayerHeight[p.Character][1] + Physics.PlayerHeight[p.Character][2];
-                    p.Location.Width = Physics.PlayerWidth[p.Character][p.State];
-                    p.Location.Height = Physics.PlayerHeight[p.Character][1];
+                    p.State = 2;
+                    if(p.Mount == 3)
+                    {
+                        YoshiHeight(A);
+                    }
+                    else if(p.Mount != 2)
+                    {
+                        p.Location.X += (-Physics.PlayerWidth[p.Character][2] + Physics.PlayerWidth[p.Character][tempPlayerState]) / 2;
+                        p.Location.Y += -Physics.PlayerHeight[p.Character][2] + Physics.PlayerHeight[p.Character][tempPlayerState];
+                        p.Location.Width = Physics.PlayerWidth[p.Character][2];
+                        p.Location.Height = Physics.PlayerHeight[p.Character][2];
+                    }
                 }
             }
         }
         if(p.Effect2 >= 50)
         {
-            if(p.State == 2)
+            if(tempPlayerState <= 2)
             {
-                p.State = 1;
-                if(p.Mount != 2)
+                if(p.State == 2)
                 {
-                    p.Location.X += (-Physics.PlayerWidth[p.Character][1] + Physics.PlayerWidth[p.Character][2]) / 2;
-                    p.Location.Y += -Physics.PlayerHeight[p.Character][1] + Physics.PlayerHeight[p.Character][2];
-                    p.Location.Width = Physics.PlayerWidth[p.Character][p.State];
-                    p.Location.Height = Physics.PlayerHeight[p.Character][p.State];
+                    p.State = 1;
+                    if(p.Mount != 2)
+                    {
+                        p.Location.X += (-Physics.PlayerWidth[p.Character][1] + Physics.PlayerWidth[p.Character][2]) / 2;
+                        p.Location.Y += -Physics.PlayerHeight[p.Character][1] + Physics.PlayerHeight[p.Character][2];
+                        p.Location.Width = Physics.PlayerWidth[p.Character][p.State];
+                        p.Location.Height = Physics.PlayerHeight[p.Character][p.State];
+                    }
+                }
+            }
+            else
+            {
+                if(p.State == tempPlayerState)
+                {
+                    p.State = 2;
+                    if(p.Mount != 2)
+                    {
+                        p.Location.X += (-Physics.PlayerWidth[p.Character][2] + Physics.PlayerWidth[p.Character][tempPlayerState]) / 2;
+                        p.Location.Y += -Physics.PlayerHeight[p.Character][2] + Physics.PlayerHeight[p.Character][tempPlayerState];
+                        p.Location.Width = Physics.PlayerWidth[p.Character][p.State];
+                        p.Location.Height = Physics.PlayerHeight[p.Character][p.State];
+                    }
                 }
             }
             p.Immune = 150;
